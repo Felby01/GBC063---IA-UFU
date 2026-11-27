@@ -3,7 +3,7 @@
 
 # corrida
 N_CORRIDAS = 15              # corridas por sessão
-N_SESSOES_TREINO = 300     # sessões de treino
+N_SESSOES_TREINO = 500     # sessões de treino
 N_SESSOES_AVALIACAO = 200   # sessões usadas na comparação final
 
 # checkpoint: o treino retoma daqui

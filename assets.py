@@ -44,10 +44,14 @@ def cavalo(indice):
 
 
 def galope(indice, frame):
-    """Frame de galope: usa galope_0/1 se existirem; senão, o sprite do cavalo."""
-    img = imagem(f"galope_{frame % 2}.png")
-    return img if img is not None else cavalo(indice)
-
+    """Quadro do galope do cavalo i. Usa a tira galope_cavalo_i.png (6 quadros de 100x100).
+    Se não houver arquivo, usa o sprite de reserva."""
+    tira = imagem(f"galope_cavalo_{indice}.png")
+    if tira is None:
+        return cavalo(indice)
+    n = tira.get_width() // 100
+    x = (frame % n) * 100
+    return tira.subsurface((x, 0, 100, 100))
 
 def som(nome):
     """Toca um som se existir. Sem arquivo, não faz nada."""

@@ -6,6 +6,8 @@ import torch
 import config
 from ambiente import Corrida_Env
 from agente import carregar_rede, decodificar
+from assets import galope
+from efeitos import desenhar_efeito
 
 LARGURA, ALTURA = 1100, 600
 PISTA_X0, PISTA_X1 = 40, 760
@@ -34,12 +36,13 @@ def desenhar_pista(tela, fonte, quadro):
     tela.blit(fonte.render("CHEGADA", True, (255, 255, 255)), (PISTA_X1 - 70, 22))
 
 
-def desenhar_cavalo(tela, x, y, indice, afetado, quadro):
-    # o frame alterna a cada quadro, então as pernas se movem
-    matriz = frame_do_cavalo(quadro / 3)
-    desenhar_sprite(tela, pygame, matriz, CAVALOS[indice], int(x), y - 36, escala=2)
-    if afetado:
-        pygame.draw.rect(tela, (255, 60, 60), (int(x) - 2, y - 40, 70, 46), 2)
+def desenhar_cavalo(tela, x, y, indice, afetado, quadro, evento=None):
+    sprite = galope(indice, quadro // 3)
+    sprite = pygame.transform.scale(sprite, (200, 200))
+    tela.blit(sprite, (int(x) - 50, y - 100))
+    if afetado and evento:
+        desenhar_efeito(tela, evento, int(x), y, quadro)
+
 def desenhar_painel(tela, fonte, c, numero_sessao):
     pygame.draw.rect(tela, (245, 241, 232), (PAINEL_X, 20, 290, 560), border_radius=10)
     linhas = [
@@ -114,7 +117,7 @@ def main():
             for i, nome in enumerate(nomes):
                 x = PISTA_X0 + 10 + (c["trajetoria"][passo][nome] / maior) * (PISTA_X1 - PISTA_X0 - 60)
                 y = 60 + i * faixa_h + faixa_h // 2
-                desenhar_cavalo(tela, x, y, i, nome in c["afetados"], quadro)
+                desenhar_cavalo(tela, x, y, i, nome in c["afetados"], quadro, c["evento"])
                 tela.blit(fonte.render(nome.replace("Cavalo ", ""), True, (255, 255, 255)), (6, y - 8))
             desenhar_painel(tela, fonte, c, c["num"])
             pygame.display.flip()
