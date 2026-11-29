@@ -7,6 +7,10 @@ import torch.nn as nn
 import config
 
 
+# chance de vitória de cada posição de força, medida nas simulações (sem evento)
+CHANCE_POR_POSICAO = [0.54, 0.26, 0.12, 0.05, 0.02, 0.006]
+
+
 class Corrida_Env:
 
     def __init__(self):
@@ -16,12 +20,9 @@ class Corrida_Env:
         self.atributos = ["velocidade_maxima", "aceleracao", "vigor"]
 
         self.n_corridas = config.N_CORRIDAS
-        self.rnd_eve = {"velocidade_aumentada": 1.25,
-                        "lentidao": 0.75,
-                        "odd_aumentada": 1.5,
-                        "odd_reduzida": 0.5,
-                        "vigor_divino": 1,
-                        "cansaco": 30}
+        self.rnd_eve = {"velocidade_aumentada": 1.25, "lentidao": 0.75,
+                        "odd_aumentada": 1.5, "odd_reduzida": 0.5,
+                        "vigor_divino": 1, "cansaco": 30}
         self.ordens = list(itertools.permutations(range(self.n_cavalos)))
         self.podios = list(itertools.permutations(range(self.n_cavalos), 3))
 
@@ -30,8 +31,8 @@ class Corrida_Env:
         self.desgaste_por_corrida = 1
 
         self.saldo_inicial = 100
-        self.range_aposta = [0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1]
-        self.tabela_odds = [1.8, 2.8, 5.5, 12, 20, 40]
+        self.range_aposta = [0,0.02,0.04, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35,
+                             0.5, 0.65, 0.75, 0.85, 0.9, 0.95, 1]
         self.bonus_ordem = 0.5
 
         self.pontos_totais = 100
@@ -55,9 +56,11 @@ class Corrida_Env:
                                     + cavalo["vigor"] * 0.5, 2)
             self.cavalos.append(cavalo)
 
+        # odd justa = 1 / chance, com margem da casa. Chance vem da posição de força.
         for cavalo in self.cavalos:
             posicao = sum(1 for outro in self.cavalos if outro["forca"] > cavalo["forca"])
-            cavalo["odd"] = self.tabela_odds[posicao]
+            chance = CHANCE_POR_POSICAO[posicao]
+            cavalo["odd"] = round((1 / chance) * (1 - config.MARGEM_CASA) * config.CALIBRACAO_ODDS, 2)
 
         self.sortear_corrida()
 
@@ -69,8 +72,10 @@ class Corrida_Env:
     def forca_na_corrida(self, cavalo):
         forca = cavalo["forca"]
         afetado = cavalo["nome"] in self.afetados
-        if afetado and self.evento_atual in ("velocidade_aumentada", "lentidao"):
-            forca *= self.rnd_eve[self.evento_atual]
+        if afetado and self.evento_atual == "velocidade_aumentada":
+            forca *= config.EFEITO_VELOCIDADE
+        elif afetado and self.evento_atual == "lentidao":
+            forca *= config.EFEITO_LENTIDAO
         if not (afetado and self.evento_atual == "vigor_divino"):
             fadiga = cavalo["cansaco"] + cavalo["desgaste"]
             forca *= max(0.1, 1 - fadiga / 100)
@@ -78,8 +83,11 @@ class Corrida_Env:
 
     def odd_da_corrida(self, cavalo):
         odd = cavalo["odd"]
-        if cavalo["nome"] in self.afetados and self.evento_atual in ("odd_aumentada", "odd_reduzida"):
-            odd *= self.rnd_eve[self.evento_atual]
+        if cavalo["nome"] in self.afetados:
+            if self.evento_atual == "odd_aumentada":
+                odd *= config.EFEITO_ODD_ALTA
+            elif self.evento_atual == "odd_reduzida":
+                odd *= config.EFEITO_ODD_BAIXA
         return odd
 
     def correr(self, passos=20):

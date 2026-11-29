@@ -6,15 +6,19 @@ import torch
 import config
 from ambiente import Corrida_Env
 from agente import carregar_rede, decodificar
-from assets import galope
+from assets import galope, fonte as carregar_fonte
 from efeitos import desenhar_efeito
+from telas import tabela_painel
+from telas import AJUSTE
 
-LARGURA, ALTURA = 1100, 600
-PISTA_X0, PISTA_X1 = 40, 760
-PAINEL_X = 790
+LARGURA, ALTURA = 1400, 600
+PISTA_X0, PISTA_X1 = 40, 700
+PAINEL_X = 720
 CORES = [(42, 111, 219), (46, 158, 79), (214, 59, 59), (232, 180, 0), (138, 75, 214), (235, 235, 235)]
 
-from sprites import CAVALOS, desenhar_sprite, frame_do_cavalo
+QUADROS_POR_CORRIDA = 120   # quanto maior, mais devagar a corrida
+FPS = 45
+
 
 def desenhar_pista(tela, fonte, quadro):
     tela.fill((70, 140, 70))
@@ -42,23 +46,6 @@ def desenhar_cavalo(tela, x, y, indice, afetado, quadro, evento=None):
     tela.blit(sprite, (int(x) - 50, y - 100))
     if afetado and evento:
         desenhar_efeito(tela, evento, int(x), y, quadro)
-
-def desenhar_painel(tela, fonte, c, numero_sessao):
-    pygame.draw.rect(tela, (245, 241, 232), (PAINEL_X, 20, 290, 560), border_radius=10)
-    linhas = [
-        ("Corrida", f"{c['num']} de {config.N_CORRIDAS}"),
-        ("Evento", c["evento"].replace("_", " ")),
-        ("Afetados", ", ".join(a.replace("Cavalo ", "") for a in c["afetados"])),
-        ("Escolheu", c["escolhido"].replace("Cavalo ", "")),
-        ("Fração", f"{c['fracao']:.0%}"),
-        ("Saldo", f"{c['antes']:.2f} -> {c['depois']:.2f}"),
-        ("Vencedor", c["ranking"][0].replace("Cavalo ", "")),
-    ]
-    y = 45
-    for rotulo, valor in linhas:
-        tela.blit(fonte.render(rotulo, True, (80, 70, 50)), (PAINEL_X + 20, y))
-        tela.blit(fonte.render(valor, True, (30, 30, 30)), (PAINEL_X + 130, y))
-        y += 40
 
 
 def coletar_corridas(rede):
@@ -96,7 +83,8 @@ def main():
     pygame.init()
     tela = pygame.display.set_mode((LARGURA, ALTURA))
     pygame.display.set_caption("Corrida de cavalos com IA")
-    fonte = pygame.font.SysFont("arial", 16)
+    fonte = carregar_fonte(16)
+    fonte_titulo = carregar_fonte(8)
     relogio = pygame.time.Clock()
 
     rede = carregar_rede()
@@ -106,31 +94,50 @@ def main():
 
     for c in corridas:
         maior = max(c["trajetoria"][-1].values())
-        for quadro in range(60):
+        for quadro in range(QUADROS_POR_CORRIDA):
             for ev in pygame.event.get():
                 if ev.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-            t = quadro / 59
+                if ev.type == pygame.KEYDOWN:
+                    if ev.key == pygame.K_UP:
+                        AJUSTE["passo"] += 1          # setas cima/baixo: espaço entre linhas
+                    elif ev.key == pygame.K_DOWN:
+                        AJUSTE["passo"] -= 1
+                    elif ev.key == pygame.K_RIGHT:
+                        AJUSTE["topo"] += 1           # setas esquerda/direita: posição vertical do texto
+                    elif ev.key == pygame.K_LEFT:
+                        AJUSTE["topo"] -= 1
+                    print(AJUSTE)                     # mostra os valores no terminal para anotar
+            
+            t = quadro / (QUADROS_POR_CORRIDA - 1)
             desenhar_pista(tela, fonte, quadro)
             passo = int(t * (len(c["trajetoria"]) - 1))
+            
             for i, nome in enumerate(nomes):
                 x = PISTA_X0 + 10 + (c["trajetoria"][passo][nome] / maior) * (PISTA_X1 - PISTA_X0 - 60)
                 y = 60 + i * faixa_h + faixa_h // 2
                 desenhar_cavalo(tela, x, y, i, nome in c["afetados"], quadro, c["evento"])
                 tela.blit(fonte.render(nome.replace("Cavalo ", ""), True, (255, 255, 255)), (6, y - 8))
-            desenhar_painel(tela, fonte, c, c["num"])
+
+            tabela_painel(tela, fonte_titulo, fonte, PAINEL_X, 20, 669, [
+                ("Corrida", f"{c['num']} de {config.N_CORRIDAS}"),
+                ("Evento", c["evento"].replace("_", " ")),
+                ("Escolheu", c["escolhido"].replace("Cavalo ", "")),
+                ("Fração", f"{c['fracao']:.0%}"),
+                ("Saldo", f"{c['antes']:.2f} -> {c['depois']:.2f}"),
+                ("Vencedor", c["ranking"][0].replace("Cavalo ", "")),
+            ])
+
             pygame.display.flip()
-            relogio.tick(30)
+            relogio.tick(FPS)
         pygame.time.wait(700)
 
-    # fim da sessão: mostra o resultado final
     tela_final(tela, fonte, env)
     esperar_fechar()
 
 
 def esperar_fechar():
-    # a janela fica aberta até você fechar (não some sozinha)
     while True:
         for ev in pygame.event.get():
             if ev.type == pygame.QUIT:

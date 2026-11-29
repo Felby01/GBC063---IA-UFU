@@ -11,7 +11,6 @@ import torch.nn as nn
 import config
 from ambiente import Corrida_Env, RedeDQN
 
-
 def decodificar(acao, env):
     n_fracoes = len(env.range_aposta)
     n_podios = len(env.podios)
@@ -196,7 +195,6 @@ def main():
         mediana = lista[len(lista) // 2]
         acima = sum(s > 100 for s in lista) / len(lista)
         print(f"{nome} | média: {media:.2f} | mediana: {mediana:.2f} | acima de 100: {acima:.1%}")
-
 
 if __name__ == "__main__":
     main()

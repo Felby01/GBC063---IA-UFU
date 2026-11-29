@@ -49,17 +49,45 @@ def terminal_treino(tela, fonte, relogio, linhas_checkpoint):
         time.sleep(0.08)
 
 
-def tabela_anuncio(tela, fonte_titulo, fonte, x, y, largura, linhas):
-    """Tabela estilo cartaz: fundo colorido, borda grossa e cabeçalho em destaque."""
-    pygame.draw.rect(tela, (200, 30, 40), (x - 6, y - 6, largura + 12, 60 + len(linhas) * 34 + 12), border_radius=12)
-    pygame.draw.rect(tela, (255, 220, 40), (x, y, largura, 52), border_radius=8)
-    titulo = fonte_titulo.render("RESULTADOS", True, (200, 30, 40))
-    tela.blit(titulo, (x + largura // 2 - titulo.get_width() // 2, y + 8))
-    yy = y + 62
-    for i, (rotulo, valor) in enumerate(linhas):
-        cor = (255, 255, 255) if i % 2 == 0 else (255, 240, 230)
-        pygame.draw.rect(tela, cor, (x, yy, largura, 30))
-        tela.blit(fonte.render(rotulo, True, (120, 20, 30)), (x + 12, yy + 5))
-        v = fonte.render(valor, True, (30, 30, 30))
-        tela.blit(v, (x + largura - v.get_width() - 12, yy + 5))
-        yy += 34
+# telas.py (substitui tabela_anuncio)
+import pygame
+from assets import imagem
+
+# área útil do miolo de madeira dentro do painel.png (medido na imagem original)
+MIOLO = (118, 105, 440, 160)   # x, y, largura, altura no painel original (669x373)
+
+
+# quanto o painel de baixo sobe em cima do de cima (em pixels da arte original).
+# aumente se sobrar faixa entre os dois; diminua se as bordas se cruzarem
+SOBREPOSICAO = 40
+
+# offset vertical do painel de baixo, em pixels da arte original (669x373)
+# o topo da moldura de baixo está em y=12; a barra de baixo do de cima termina em y=349
+ENCOSTO_Y = 337
+
+# miolo de madeira do painel de baixo, na arte original
+# miolo de madeira do painel.png (arte original 669x373)
+MIOLO_X, MIOLO_Y, MIOLO_W, MIOLO_H = 118, 105, 440, 160
+
+# valores de ajuste: mexa com as setas do teclado no pista.py
+AJUSTE = {'passo': 25, 'topo': 9, 'margem_x': 14, 'tam_fonte': 8}
+
+
+def tabela_painel(tela, fonte_titulo, fonte, x, y, largura, linhas):
+    escala = largura / 669
+    altura = int(373 * escala)
+    painel = imagem("painel.png")
+    if painel is not None:
+        tela.blit(pygame.transform.scale(painel, (largura, altura)), (x, y))
+
+    mx = x + int(MIOLO_X * escala)
+    my = y + int(MIOLO_Y * escala)
+    mw = int(MIOLO_W * escala)
+
+    yy = my + AJUSTE["topo"]
+    for rotulo, valor in linhas:
+        for dx, dy, cor in [(1, 1, (30, 15, 5)), (0, 0, (255, 240, 200))]:
+            tela.blit(fonte.render(rotulo, True, cor), (mx + AJUSTE["margem_x"] + dx, yy + dy))
+            v = fonte.render(valor, True, (255, 255, 255) if cor == (255, 240, 200) else cor)
+            tela.blit(v, (mx + mw - v.get_width() - AJUSTE["margem_x"] + dx, yy + dy))
+        yy += AJUSTE["passo"]

@@ -9,6 +9,13 @@ CORES_CAVALOS = [(42, 111, 219), (46, 158, 79), (214, 59, 59),
                  (232, 180, 0), (138, 75, 214), (235, 235, 235)]
 _cache = {}
 
+def fonte(tamanho):
+    """Fonte pixel art da pasta assets (PressStart2P-Regular.ttf). Se não existir, usa Arial."""
+    caminho = _caminho("PressStart2P-Regular.ttf")
+    if os.path.exists(caminho):
+        return pygame.font.Font(caminho, tamanho)
+    return pygame.font.SysFont("arial", tamanho)
+
 
 def _caminho(nome):
     return os.path.join(PASTA, nome)
