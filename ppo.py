@@ -1,13 +1,15 @@
 # ppo.py
 import json
 import os
+import config
 
 import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
 from stable_baselines3 import PPO
+from stable_baselines3.common.callbacks import CheckpointCallback
 
-import config
+
 from ambiente import Corrida_Env
 from agente import decodificar
 
@@ -41,8 +43,14 @@ if __name__ == "__main__":
     os.makedirs(config.PASTA_RESULTADOS, exist_ok=True)
     total_passos = config.N_SESSOES_TREINO * config.N_CORRIDAS
 
-    modelo = PPO("MlpPolicy", CorridaGym(), verbose=0)
-    modelo.learn(total_timesteps=total_passos)
+    modelo = PPO("MlpPolicy", CorridaGym(), verbose=1, n_steps=2048)
+
+    callback = CheckpointCallback(
+        save_freq=50_000,
+        save_path=config.PASTA_RESULTADOS,
+        name_prefix="ppo_checkpoint",
+    )
+    modelo.learn(total_timesteps=total_passos, callback=callback)
     modelo.save(os.path.join(config.PASTA_RESULTADOS, "ppo_corrida"))
 
     # avaliação: uma sessão = N_CORRIDAS passos
