@@ -56,7 +56,7 @@ Cada agente foi avaliado em **2.000 sessões** de 15 corridas.
 
 ### Aprendizado do DQN
 
-![Aprendizado do DQN](graficos/aprendizado.png)
+![Aprendizado do DQN](graficos/aprendizado_dqn.png)
 
 A média móvel fica em volta do saldo inicial durante todo o treino. Os picos altos são sessões de sorte com aposta grande.
 
