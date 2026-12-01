@@ -1,7 +1,6 @@
 # ppo.py
 import json
 import os
-import config
 
 import numpy as np
 import gymnasium as gym
@@ -9,7 +8,7 @@ from gymnasium import spaces
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import CheckpointCallback
 
-
+import config
 from ambiente import Corrida_Env
 from agente import decodificar
 
@@ -41,17 +40,31 @@ class CorridaGym(gym.Env):
 
 if __name__ == "__main__":
     os.makedirs(config.PASTA_RESULTADOS, exist_ok=True)
-    total_passos = config.N_SESSOES_TREINO * config.N_CORRIDAS
-
-    modelo = PPO("MlpPolicy", CorridaGym(), verbose=1, n_steps=2048)
+    caminho_modelo = os.path.join(config.PASTA_RESULTADOS, "ppo_corrida")
+    passos_por_sessao = config.N_CORRIDAS
 
     callback = CheckpointCallback(
         save_freq=50_000,
         save_path=config.PASTA_RESULTADOS,
         name_prefix="ppo_checkpoint",
     )
-    modelo.learn(total_timesteps=total_passos, callback=callback)
-    modelo.save(os.path.join(config.PASTA_RESULTADOS, "ppo_corrida"))
+
+    if os.path.exists(caminho_modelo + ".zip"):
+        # retoma o treino salvo: a contagem de passos continua de onde parou
+        modelo = PPO.load(caminho_modelo, env=CorridaGym())
+        passos_feitos = modelo.num_timesteps
+        print(f"modelo carregado: {passos_feitos} passos já treinados "
+              f"({passos_feitos // passos_por_sessao} sessões)")
+        passos_extra = config.N_SESSOES_TREINO * passos_por_sessao
+        modelo.learn(total_timesteps=passos_extra, callback=callback,
+                     reset_num_timesteps=False)
+    else:
+        print("sem modelo salvo: PPO começa do zero")
+        modelo = PPO("MlpPolicy", CorridaGym(), verbose=1, n_steps=2048)
+        modelo.learn(total_timesteps=config.N_SESSOES_TREINO * passos_por_sessao,
+                     callback=callback)
+
+    modelo.save(caminho_modelo)
 
     # avaliação: uma sessão = N_CORRIDAS passos
     env = CorridaGym()
@@ -64,8 +77,7 @@ if __name__ == "__main__":
             obs, _, done, _, _ = env.step(acao)
         finais.append(env.env.saldo)
 
-    caminho = os.path.join(config.PASTA_RESULTADOS, "saldos_ppo.json")
-    with open(caminho, "w") as f:
+    with open(os.path.join(config.PASTA_RESULTADOS, "saldos_ppo.json"), "w") as f:
         json.dump({"avaliacao": finais}, f)
 
     lista = sorted(finais)

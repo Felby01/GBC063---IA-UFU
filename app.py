@@ -119,7 +119,7 @@ def iniciar_sessao(rede):
 def main():
     pygame.init()
     tela = pygame.display.set_mode((LARGURA, ALTURA))
-    pygame.display.set_caption("Corrida de cavalos com IA")
+    pygame.display.set_caption("Corrida de cavalos com IA - DQN")
     relogio = pygame.time.Clock()
     f_titulo = carregar_fonte(24)
     f_botao = carregar_fonte(16)
