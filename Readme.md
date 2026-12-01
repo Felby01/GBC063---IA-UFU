@@ -155,6 +155,7 @@ ambiente.py        regras do jogo e a rede DQN
 agente.py          treino e avaliação do DQN
 ppo.py             treino e avaliação do PPO
 comparar.py        gráficos dos três agentes
+credits.txt        autor da pixelart base do cavalinho
 app.py             demonstração com o DQN
 app_ppo.py         demonstração com o PPO
 pista.py           desenho da pista e dos cavalos
@@ -162,6 +163,11 @@ telas.py           painel de resultados
 assets.py          carregamento de imagens, sons e fontes
 config.py          parâmetros do projeto
 resultados/        checkpoints, saldos e gráficos
+slides/            slides para apresentacao nas aulas
+sim/               pasta com duas simulacoes gravadas
+graficos/          graficos dos resultados obtidos durante os treinos
+e demais arquivos...
+
 ```
 
 ---
