@@ -54,6 +54,8 @@ Cada agente foi avaliado em **2.000 sessões** de 15 corridas.
 
 **Leitura:** a mediana é a medida mais honesta, porque a média é puxada por poucas sessões de ganho enorme. Os dois agentes de aprendizado por reforço superam o aleatório com folga. O PPO fica levemente à frente, mas a diferença é pequena e não é conclusiva. Nenhum dos dois, na mediana, termina com lucro.
 
+---
+
 ### Aprendizado do DQN
 
 ![Aprendizado do DQN](graficos/aprendizado_dqn.png)
