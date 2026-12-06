@@ -50,13 +50,13 @@ Cada agente foi avaliado em **2.000 sessões** de 15 corridas.
 | DQN (55 mil sessões de treino) | 86,81 | 23,5% |
 | PPO (750 mil passos de treino) | 89,94 | 27,1% |
 
-![Comparação dos agentes](resultados/comparacao_tres.png)
+![Comparação dos agentes](graficos/comparacao_tres.png)
 
 **Leitura:** a mediana é a medida mais honesta, porque a média é puxada por poucas sessões de ganho enorme. Os dois agentes de aprendizado por reforço superam o aleatório com folga. O PPO fica levemente à frente, mas a diferença é pequena e não é conclusiva. Nenhum dos dois, na mediana, termina com lucro.
 
 ### Aprendizado do DQN
 
-![Aprendizado do DQN](resultados/aprendizado.png)
+![Aprendizado do DQN](graficos/aprendizado_dqn.png)
 
 A média móvel fica em volta do saldo inicial durante todo o treino. Os picos altos são sessões de sorte com aposta grande.
 
@@ -155,6 +155,7 @@ ambiente.py        regras do jogo e a rede DQN
 agente.py          treino e avaliação do DQN
 ppo.py             treino e avaliação do PPO
 comparar.py        gráficos dos três agentes
+credits.txt        autor da pixelart base do cavalinho
 app.py             demonstração com o DQN
 app_ppo.py         demonstração com o PPO
 pista.py           desenho da pista e dos cavalos
@@ -162,6 +163,11 @@ telas.py           painel de resultados
 assets.py          carregamento de imagens, sons e fontes
 config.py          parâmetros do projeto
 resultados/        checkpoints, saldos e gráficos
+slides/            slides para apresentacao nas aulas
+sim/               pasta com duas simulacoes gravadas
+graficos/          graficos dos resultados obtidos durante os treinos
+e demais arquivos...
+
 ```
 
 ---
