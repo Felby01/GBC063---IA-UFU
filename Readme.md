@@ -60,6 +60,9 @@ Cada agente foi avaliado em **2.000 sessões** de 15 corridas.
 
 A média móvel fica em volta do saldo inicial durante todo o treino. Os picos altos são sessões de sorte com aposta grande.
 
+### Aprendizado do PPO
+
+![Aprendizado do PPO](graficos/aprendizado_ppo.png)
 ---
 
 ## Demonstrações
