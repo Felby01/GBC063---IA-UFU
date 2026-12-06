@@ -63,6 +63,7 @@ A média móvel fica em volta do saldo inicial durante todo o treino. Os picos a
 ### Aprendizado do PPO
 
 ![Aprendizado do PPO](graficos/aprendizado_ppo.png)
+
 ---
 
 ## Demonstrações
